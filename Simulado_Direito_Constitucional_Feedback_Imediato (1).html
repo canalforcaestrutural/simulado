@@ -1,0 +1,131 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script>```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado de Direito Constitucional</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; font-size: 16px; line-height: 1.5; }
+        .questao { margin-bottom: 25px; border: 1px solid #ccc; padding: 15px; border-radius: 8px; }
+        .opcoes { margin-top: 15px; }
+        .opcao { display: block; margin-bottom: 12px; font-size: 18px; }
+        .opcao input[type="radio"] { transform: scale(1.8); margin-right: 12px; }
+        .feedback { display: none; margin-top: 15px; padding: 12px; border-radius: 5px; font-size: 16px; }
+        .correto { background-color: #d4edda; color: #155724; }
+        .errado { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>Simulado de Direito Constitucional</h1>
+    <p>Instruções: Selecione uma alternativa para cada questão. O resultado será exibido imediatamente. Funciona no Safari do iPhone.</p>
+
+    <!-- Questão 1 -->
+    <div class="questao" id="questao1">
+        <h3>Questão 1 - Direito Constitucional</h3>
+        <p><strong>Caso Prático:</strong> Um estado brasileiro aprova lei que proíbe a circulação de veículos particulares em determinadas áreas urbanas para reduzir a poluição. Cidadãos questionam a constitucionalidade da lei, alegando violação ao direito de locomoção.</p>
+        <p>Com base na Constituição Federal de 1988, qual é a alternativa correta?</p>
+        <div class="opcoes">
+            <label class="opcao"><input type="radio" name="q1" value="a" data-correta="b"> a) A lei é inconstitucional, pois o direito de locomoção é absoluto e não pode ser restringido.</label>
+            <label class="opcao"><input type="radio" name="q1" value="b" data-correta="b"> b) A lei é constitucional, desde que justificada por interesse público e proporcional, conforme o princípio da razoabilidade.</label>
+            <label class="opcao"><input type="radio" name="q1" value="c" data-correta="b"> c) A lei é inconstitucional, pois apenas a União pode legislar sobre trânsito.</label>
+            <label class="opcao"><input type="radio" name="q1" value="d" data-correta="b"> d) A lei é constitucional apenas se aprovada por referendo popular.</label>
+        </div>
+        <div id="feedback-q1" class="feedback"></div>
+    </div>
+
+    <!-- Questão 2 -->
+    <div class="questao" id="questao2">
+        <h3>Questão 2 - Direito Constitucional</h3>
+        <p><strong>Caso Prático:</strong> Um deputado federal é processado por crime comum durante o mandato. Ele invoca imunidade parlamentar para evitar o julgamento.</p>
+        <p>Com base na CF/1988, qual é a alternativa correta?</p>
+        <div class="opcoes">
+            <label class="opcao"><input type="radio" name="q2" value="a" data-correta="d"> a) A imunidade é absoluta, e o deputado não pode ser processado.</label>
+            <label class="opcao"><input type="radio" name="q2" value="b" data-correta="d"> b) O STF pode processar, mas a Câmara deve autorizar a prisão.</label>
+            <label class="opcao"><input type="radio" name="q2" value="c" data-correta="d"> c) A imunidade não se aplica a crimes comuns cometidos durante o mandato.</label>
+            <label class="opcao"><input type="radio" name="q2" value="d" data-correta="d"> d) O processo é suspenso até o fim do mandato.</label>
+        </div>
+        <div id="feedback-q2" class="feedback"></div>
+    </div>
+
+    <!-- Questão 3 -->
+    <div class="questao" id="questao3">
+        <h3>Questão 3 - Direito Constitucional</h3>
+        <p><strong>Caso Prático:</strong> Uma lei federal cria um novo imposto sobre grandes fortunas. Contribuintes questionam sua validade.</p>
+        <p>Com base na CF/1988, qual é a alternativa correta?</p>
+        <div class="opcoes">
+            <label class="opcao"><input type="radio" name="q3" value="a" data-correta="b"> a) A lei é constitucional, pois a União tem competência para instituir impostos residuais.</label>
+            <label class="opcao"><input type="radio" name="q3" value="b" data-correta="b"> b) A lei é inconstitucional, pois o imposto sobre grandes fortunas depende de lei complementar.</label>
+            <label class="opcao"><input type="radio" name="q3" value="c" data-correta="b"> c) A lei é constitucional apenas se aprovada por emenda constitucional.</label>
+            <label class="opcao"><input type="radio" name="q3" value="d" data-correta="b"> d) A lei é inconstitucional, pois viola o princípio da igualdade tributária.</label>
+        </div>
+        <div id="feedback-q3" class="feedback"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const questao = this.name;
+                    const selecionada = this.value;
+                    const correta = this.getAttribute('data-correta');
+                    const feedback = document.getElementById(`feedback-${questao}`);
+
+                    if (selecionada === correta) {
+                        feedback.textContent = 'Correto!';
+                        feedback.classList.add('correto');
+                        feedback.classList.remove('errado');
+                    } else {
+                        feedback.textContent = `Errado! A resposta correta é ${correta.toUpperCase()}.`;
+                        feedback.classList.add('errado');
+                        feedback.classList.remove('correto');
+                    }
+                    feedback.style.display = 'block';
+                    console.log(`Questão ${questao}: Selecionada=${selecionada}, Correta=${correta}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+```
